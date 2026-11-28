@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>GamePulse | Global Gaming & Esports Hub</title>
+ <link rel="stylesheet" href="css/styles.css" />
+ <!-- Using type="module" lets us import ES6 modules inside main.js -->
+ <script type="module" src="js/main.js"></script>
+</head>
+<body>
+ <header class="site-header">
+   <div class="container header-content">
+     <a href="index.html" class="logo">Game<span>Pulse</span></a>
+     <nav aria-label="Main navigation">
+       <ul class="nav-links">
+         <li><a href="index.html" class="active">Discover</a></li>
+         <li><a href="favorites.html">Backlog (<span id="backlog-count">0</span>)</a></li>
+       </ul>
+     </nav>
+   </div>
+ </header>
+
+ <main class="container">
+   <section class="controls" aria-label="Search and filter games">
+     <form id="search-form" class="search-bar">
+       <label for="search-input" class="visually-hidden">Search games</label>
+       <input
+         type="search"
+         id="search-input"
+         placeholder="Search games..."
+         required
+       />
+       <button type="submit">Search</button>
+     </form>
+
+     <div class="filters">
+       <label for="platform-select">Platform:</label>
+       <select id="platform-select">
+         <option value="">All Platforms</option>
+         <option value="4">PC</option>
+         <option value="187">PlayStation 5</option>
+         <option value="18">PlayStation 4</option>
+         <option value="1">Xbox</option>
+         <option value="7">Nintendo Switch</option>
+       </select>
+     </div>
+   </section>
+
+   <section aria-live="polite">
+     <h1>Top Games</h1>
+     <p id="status-message" class="status-message"></p>
+     <div id="games-grid" class="games-grid"></div>
+   </section>
+ </main>
+
+ <footer class="site-footer">
+   <div class="container">
+     <p>GamePulse &copy; 2026 | Data from <a href="https://rawg.io/" target="_blank" rel="noopener">RAWG.io</a></p>
+   </div>
+ </footer>
+</body>
+</html>
