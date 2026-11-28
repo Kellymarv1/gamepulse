@@ -137,6 +137,56 @@ h1 {
  margin-bottom: 1rem;
 }
 
+/* Game Cards */
+.game-card {
+ background-color: var(--bg-surface);
+ border: 1px solid var(--border);
+ border-radius: 8px;
+ overflow: hidden;
+ display: flex;
+ flex-direction: column;
+}
+
+.game-card img {
+ width: 100%;
+ height: 160px;
+ object-fit: cover;
+}
+
+.card-body {
+ padding: 1rem;
+ display: flex;
+ flex-direction: column;
+ gap: 0.5rem;
+ flex: 1;
+}
+
+.card-body h2 {
+ font-size: 1.1rem;
+}
+
+.card-body .meta {
+ color: var(--text-secondary);
+ font-size: 0.9rem;
+}
+
+.save-btn {
+ margin-top: auto;
+ padding: 0.55rem;
+ border: none;
+ border-radius: 6px;
+ background-color: var(--accent);
+ color: #0f172a;
+ font-weight: 700;
+ cursor: pointer;
+}
+
+.save-btn:disabled {
+ background-color: #334155;
+ color: #94a3b8;
+ cursor: default;
+}
+
 /* Automatically adapts column count from mobile to desktop */
 .games-grid {
  display: grid;
