@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Backlog | GamePulse</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <!-- Load favorites.js as an ES6 module so we can import localStorage helpers -->
+  <script type="module" src="js/favorites.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">Game<span>Pulse</span></a>
+      <nav aria-label="Main navigation">
+        <ul class="nav-links">
+          <li><a href="index.html">Discover</a></li>
+          <li><a href="favorites.html" class="active">Backlog (<span id="backlog-count">0</span>)</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section aria-live="polite">
+      <h1>My Game Backlog</h1>
+      <p id="backlog-status" class="status-message"></p>
+      <div id="backlog-grid" class="games-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>GamePulse &copy; 2026 | Data from <a href="https://rawg.io/" target="_blank" rel="noopener">RAWG.io</a></p>
+    </div>
+  </footer>
+</body>
+</html>

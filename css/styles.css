@@ -187,6 +187,248 @@ h1 {
  cursor: default;
 }
 
+/* Backlog Controls */
+.status-select {
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.remove-btn {
+  margin-top: auto;
+  padding: 0.55rem;
+  border: 1px solid #ef4444;
+  border-radius: 6px;
+  background-color: transparent;
+  color: #f87171;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.remove-btn:hover {
+  background-color: #ef4444;
+  color: #ffffff;
+}
+
+/* Backlog Manager Controls */
+.status-label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.status-select {
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+
+/* Card Actions & Interactive Triggers */
+.card-trigger {
+  cursor: pointer;
+}
+
+.card-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.details-btn {
+  flex: 1;
+  padding: 0.55rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.details-btn:hover {
+  background-color: var(--accent);
+  color: #0f172a;
+}
+
+.card-actions .save-btn {
+  flex: 1;
+  margin-top: 0;
+}
+
+/* Game Detail Modal (<dialog>) */
+.game-modal {
+  margin: auto;
+  width: min(92%, 640px);
+  max-height: 88vh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  padding: 0;
+}
+
+.game-modal::backdrop {
+  background-color: rgba(2, 6, 23, 0.78);
+}
+
+.modal-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-content img {
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+}
+
+.close-modal-btn {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(15, 23, 42, 0.85);
+  color: var(--text-primary);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.modal-description {
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  max-height: 200px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.external-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.external-link:hover {
+  text-decoration: underline;
+}
+
+
+/* Comparison View */
+.compare-btn {
+  flex: 1;
+  padding: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.compare-btn.active-compare {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: #0f172a;
+}
+
+.compare-section {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.compare-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.compare-header .remove-btn {
+  margin-top: 0;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.compare-card {
+  background-color: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.compare-card img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.compare-specs {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.compare-specs strong {
+  color: var(--text-primary);
+}
+
+.remove-compare-btn {
+  margin-top: auto;
+  padding: 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.remove-compare-btn:hover {
+  border-color: #ef4444;
+  color: #f87171;
+}
+
 /* Automatically adapts column count from mobile to desktop */
 .games-grid {
  display: grid;

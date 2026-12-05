@@ -47,12 +47,43 @@
      </div>
    </section>
 
+    <section id="compare-section" class="compare-section" aria-live="polite" hidden>
+      <div class="compare-header">
+        <h2>Game Comparison (<span id="compare-count">0</span>/2)</h2>
+        <button type="button" id="clear-compare-btn" class="remove-btn">Clear Comparison</button>
+      </div>
+      <p id="compare-hint" class="status-message">Select up to 2 games from the list below to compare side by side.</p>
+      <div id="compare-grid" class="compare-grid"></div>
+    </section>
+
    <section aria-live="polite">
      <h1>Top Games</h1>
      <p id="status-message" class="status-message"></p>
      <div id="games-grid" class="games-grid"></div>
    </section>
  </main>
+
+  <dialog id="game-modal" class="game-modal" aria-labelledby="modal-title">
+    <div class="modal-content">
+      <button type="button" id="close-modal-btn" class="close-modal-btn" aria-label="Close modal">
+        &times;
+      </button>
+      <img id="modal-image" src="" alt="" />
+      <div class="modal-body">
+        <h2 id="modal-title"></h2>
+        <p id="modal-meta" class="meta"></p>
+        <p id="modal-genres" class="meta"></p>
+        <p id="modal-platforms" class="meta"></p>
+        <div id="modal-description" class="modal-description"></div>
+        <div class="modal-actions">
+          <button type="button" id="modal-backlog-btn" class="save-btn">+ Backlog</button>
+          <a id="modal-rawg-link" href="#" target="_blank" rel="noopener" class="external-link">
+            View on RAWG
+          </a>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
  <footer class="site-footer">
    <div class="container">
