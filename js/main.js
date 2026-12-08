@@ -1,7 +1,7 @@
 // js/main.js
-// Controls the Discover page (index.html): RAWG fetch, search/filter, detail modal, and comparison view
+// Controls the Discover page (index.html): RAWG & FreeToGame fetch, search/filter, detail modal, and comparison view
 
-import { fetchGames, fetchGameDetails } from "./gameApi.mjs";
+import { fetchGames, fetchGameDetails, fetchFreeToGameList } from "./gameApi.mjs";
 import { getBacklog, addToBacklog, isInBacklog } from "./backlogstorage.mjs";
 
 // Grab DOM elements once so we can reuse them cleanly
@@ -10,6 +10,7 @@ const statusMessage = document.getElementById("status-message");
 const searchForm = document.getElementById("search-form");
 const searchInput = document.getElementById("search-input");
 const platformSelect = document.getElementById("platform-select");
+const apiSourceSelect = document.getElementById("api-source-select");
 const backlogCount = document.getElementById("backlog-count");
 
 // Modal DOM elements
@@ -34,6 +35,31 @@ const clearCompareBtn = document.getElementById("clear-compare-btn");
 let activeModalGame = null;
 let currentGames = [];
 let compareList = []; // Holds up to 2 selected games
+
+// Normalize FreeToGame records so they match the card, modal, comparison, and backlog structure
+function normalizeFreeToGame(game) {
+  const platformNames = (game.platform || "")
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean)
+    .map((name) => ({ platform: { name } }));
+
+  return {
+    id: `ftg-${game.id}`,
+    name: game.title || "Untitled Game",
+    background_image:
+      game.thumbnail || "https://via.placeholder.com/400x225?text=No+Image",
+    rating: "N/A",
+    released: game.release_date || "TBA",
+    playtime: 0,
+    genres: game.genre ? [{ name: game.genre }] : [],
+    platforms: platformNames,
+    description_raw:
+      game.short_description || "No description available for this FreeToGame title.",
+    externalUrl: game.game_url || "https://www.freetogame.com/",
+    source: "freetogame"
+  };
+}
 
 // Refresh the backlog count shown in the top navigation bar
 function updateBacklogCount() {
@@ -93,8 +119,8 @@ function renderComparison() {
   // Allow removing a single game from the comparison panel
   compareGrid.querySelectorAll(".remove-compare-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const idToRemove = Number(btn.dataset.id);
-      compareList = compareList.filter((item) => item.id !== idToRemove);
+      const idToRemove = btn.dataset.id;
+      compareList = compareList.filter((item) => String(item.id) !== idToRemove);
       renderComparison();
       renderGames(currentGames);
     });
@@ -103,13 +129,12 @@ function renderComparison() {
 
 // Toggle a game in or out of compareList (maximum 2 games)
 function toggleCompareGame(game) {
-  const alreadySelected = compareList.some((item) => item.id === game.id);
+  const alreadySelected = compareList.some((item) => String(item.id) === String(game.id));
 
   if (alreadySelected) {
-    compareList = compareList.filter((item) => item.id !== game.id);
+    compareList = compareList.filter((item) => String(item.id) !== String(game.id));
   } else {
     if (compareList.length >= 2) {
-      // Replace the oldest selection if 2 games are already selected
       compareList.shift();
     }
     compareList.push(game);
@@ -118,7 +143,6 @@ function toggleCompareGame(game) {
   renderComparison();
   renderGames(currentGames);
 
-  // Smoothly scroll up so the user sees the comparison panel update
   if (compareList.length > 0) {
     compareSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
@@ -140,54 +164,86 @@ function syncCardBacklogButton(gameId) {
   }
 }
 
-// Open the modal and load full game details from RAWG
-async function openGameDetails(gameId) {
+// Populate modal fields from a normalized or RAWG game object
+function populateModal(details, fallbackUrl) {
+  activeModalGame = details;
+
+  modalTitle.textContent = details.name;
+  modalImage.src =
+    details.background_image || "https://via.placeholder.com/600x300?text=No+Image";
+  modalImage.alt = details.name;
+
+  const ratingText =
+    details.rating && details.rating !== "N/A" ? `⭐ ${details.rating} / 5` : "⭐ N/A";
+  const releaseText = details.released ? `📅 ${details.released}` : "📅 TBA";
+  const playtimeText =
+    typeof details.playtime === "number" && details.playtime > 0
+      ? `⏱️ ~${details.playtime} hrs`
+      : "";
+  modalMeta.textContent = [ratingText, releaseText, playtimeText]
+    .filter(Boolean)
+    .join("  |  ");
+
+  const genres = (details.genres || []).map((g) => g.name).join(", ");
+  modalGenres.textContent = genres ? `Genres: ${genres}` : "Genres: Not listed";
+
+  const platforms = (details.platforms || [])
+    .map((entry) => entry.platform?.name)
+    .filter(Boolean)
+    .join(", ");
+  modalPlatforms.textContent = platforms ? `Platforms: ${platforms}` : "Platforms: Not listed";
+
+  modalDescription.textContent =
+    details.description_raw || "No description available for this title.";
+
+  if (modalRawgLink) {
+    modalRawgLink.href = details.externalUrl || fallbackUrl;
+  }
+
+  const alreadySaved = isInBacklog(details.id);
+  modalBacklogBtn.disabled = alreadySaved;
+  modalBacklogBtn.textContent = alreadySaved ? "✓ Saved" : "+ Backlog";
+}
+
+// Open the modal and load game details
+async function openGameDetails(game) {
+  const gameId = typeof game === "object" ? game.id : game;
+  const cachedGame = typeof game === "object" ? game : null;
+  const fallbackUrl =
+    cachedGame?.externalUrl || `https://rawg.io/games/${gameId}`;
+
   activeModalGame = null;
   modalTitle.textContent = "Loading game details...";
   modalMeta.textContent = "";
   modalGenres.textContent = "";
   modalPlatforms.textContent = "";
-  modalDescription.textContent = "Fetching description from RAWG...";
+  modalDescription.textContent = "Fetching game details...";
   modalBacklogBtn.disabled = true;
   modalBacklogBtn.textContent = "+ Backlog";
-  modalRawgLink.href = `https://rawg.io/games/${gameId}`;
+  if (modalRawgLink) {
+    modalRawgLink.href = fallbackUrl;
+  }
 
   if (typeof gameModal.showModal === "function") {
     gameModal.showModal();
   }
 
+  // FreeToGame items already carry summary fields; display them directly
+  if (cachedGame && cachedGame.source === "freetogame") {
+    populateModal(cachedGame, fallbackUrl);
+    return;
+  }
+
   try {
     const details = await fetchGameDetails(gameId);
-    activeModalGame = details;
-
-    modalTitle.textContent = details.name;
-    modalImage.src =
-      details.background_image || "https://via.placeholder.com/600x300?text=No+Image";
-    modalImage.alt = details.name;
-
-    const ratingText = details.rating ? `⭐ ${details.rating} / 5` : "⭐ N/A";
-    const releaseText = details.released ? `📅 ${details.released}` : "📅 TBA";
-    const playtimeText = typeof details.playtime === "number" && details.playtime > 0 ? `⏱️ ~${details.playtime} hrs` : "";
-    modalMeta.textContent = [ratingText, releaseText, playtimeText].filter(Boolean).join("  |  ");
-
-    const genres = (details.genres || []).map((g) => g.name).join(", ");
-    modalGenres.textContent = genres ? `Genres: ${genres}` : "Genres: Not listed";
-
-    const platforms = (details.platforms || [])
-      .map((entry) => entry.platform?.name)
-      .filter(Boolean)
-      .join(", ");
-    modalPlatforms.textContent = platforms ? `Platforms: ${platforms}` : "Platforms: Not listed";
-
-    modalDescription.textContent =
-      details.description_raw || "No description available for this title.";
-
-    const alreadySaved = isInBacklog(details.id);
-    modalBacklogBtn.disabled = alreadySaved;
-    modalBacklogBtn.textContent = alreadySaved ? "✓ Saved" : "+ Backlog";
+    populateModal(details, fallbackUrl);
   } catch (error) {
-    modalTitle.textContent = "Could not load details";
-    modalDescription.textContent = "There was a problem loading game details from RAWG.";
+    if (cachedGame) {
+      populateModal(cachedGame, fallbackUrl);
+    } else {
+      modalTitle.textContent = "Could not load details";
+      modalDescription.textContent = "There was a problem loading game details from RAWG.";
+    }
   }
 }
 
@@ -226,7 +282,7 @@ function renderGames(games) {
 
   games.forEach((game) => {
     const alreadySaved = isInBacklog(game.id);
-    const isCompared = compareList.some((item) => item.id === game.id);
+    const isCompared = compareList.some((item) => String(item.id) === String(game.id));
     const card = document.createElement("article");
     card.className = "game-card";
 
@@ -258,7 +314,7 @@ function renderGames(games) {
     // Open modal when clicking the image, title, or Details button
     card.querySelectorAll(".card-trigger, .details-btn").forEach((trigger) => {
       trigger.addEventListener("click", () => {
-        openGameDetails(game.id);
+        openGameDetails(game);
       });
     });
 
@@ -281,8 +337,42 @@ function renderGames(games) {
   });
 }
 
-// Fetch games from RAWG using current search and platform values
+// Fetch games from RAWG or FreeToGame using current controls
 async function loadGames() {
+  const selectedSource = apiSourceSelect ? apiSourceSelect.value : "rawg";
+  const query = searchInput.value.trim().toLowerCase();
+  const selectedPlatform = platformSelect.value.trim().toLowerCase();
+
+  if (selectedSource === "freetogame") {
+    statusMessage.textContent = "Loading free-to-play games from FreeToGame...";
+    gamesGrid.innerHTML = "";
+
+    try {
+      const rawGames = await fetchFreeToGameList();
+      let normalized = (rawGames || []).map(normalizeFreeToGame);
+
+      if (query !== "") {
+        normalized = normalized.filter(
+          (item) =>
+            item.name.toLowerCase().includes(query) ||
+            item.genres.some((g) => g.name.toLowerCase().includes(query))
+        );
+      }
+
+      if (selectedPlatform !== "") {
+        normalized = normalized.filter((item) =>
+          item.platforms.some((p) => p.platform.name.toLowerCase().includes(selectedPlatform))
+        );
+      }
+
+      renderGames(normalized.slice(0, 12));
+    } catch (error) {
+      statusMessage.textContent =
+        "Unable to load FreeToGame titles right now. Please try again.";
+    }
+    return;
+  }
+
   statusMessage.textContent = "Loading games from RAWG...";
   gamesGrid.innerHTML = "";
 
@@ -304,17 +394,23 @@ searchForm.addEventListener("submit", (event) => {
   loadGames();
 });
 
-// Reload top games when the search input is cleared
+// Reload games when the search input is cleared
 searchInput.addEventListener("input", () => {
   if (searchInput.value.trim() === "") {
     loadGames();
   }
 });
 
-// Reload games when the platform filter changes
+// Reload games when the platform or API source changes
 platformSelect.addEventListener("change", () => {
   loadGames();
 });
+
+if (apiSourceSelect) {
+  apiSourceSelect.addEventListener("change", () => {
+    loadGames();
+  });
+}
 
 // Run initial setup when the page loads
 updateBacklogCount();
